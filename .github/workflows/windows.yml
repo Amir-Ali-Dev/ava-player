@@ -16,6 +16,9 @@ jobs:
       - run: msbuild Ava.csproj -restore -t:Publish -p:Configuration=Release -p:Platform=x64 -p:PublishDir=publish/ -verbosity:minimal
       - name: Check published window
         run: |
+          Get-ChildItem -Recurse -Include *.xbf,*.pri | ForEach-Object FullName
+          $build = Get-ChildItem bin -Recurse -Filter Ava.exe | Select-Object -First 1
+          Copy-Item "$($build.DirectoryName)/*" publish/ -Recurse -Force
           $start = Get-Date
           $app = Start-Process ./publish/Ava.exe -PassThru
           try {
