@@ -22,6 +22,7 @@ jobs:
             Start-Sleep 12
             $app.Refresh()
             if ($app.HasExited -or !$app.Responding -or $app.MainWindowTitle -notlike 'Ava*') {
+              if (Test-Path "$env:TEMP/Ava-startup.log") { Get-Content "$env:TEMP/Ava-startup.log" }
               Get-WinEvent -FilterHashtable @{LogName='Application'; StartTime=$start} -ErrorAction SilentlyContinue |
                 Where-Object Message -Match 'Ava.exe' | Select-Object -ExpandProperty Message
               throw "Startup failed. Exit $($app.ExitCode) Title $($app.MainWindowTitle)"
