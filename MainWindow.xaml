@@ -1,4 +1,4 @@
-<Window x:Class="Ava.MainWindow" Title="Ava • آوا"
+<Window x:Class="Ava.MainWindow"
  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
  <Grid x:Name="Root" Background="#101116">
@@ -10,8 +10,11 @@
     <Setter Property="Padding" Value="10"/>
    </Style>
   </Grid.Resources>
-  <Grid.BackgroundTransition><BrushTransition Duration="0:0:0.6"/></Grid.BackgroundTransition>
-  <Grid x:Name="Full" Padding="28,18,28,24" RowDefinitions="Auto,*" RowSpacing="20">
+  <Grid x:Name="Full" Padding="28,18,28,24" RowSpacing="20">
+   <Grid.RowDefinitions>
+    <RowDefinition Height="Auto"/>
+    <RowDefinition Height="*"/>
+   </Grid.RowDefinitions>
    <Grid>
     <StackPanel Orientation="Horizontal" Spacing="10">
      <FontIcon Glyph="&#xE90B;" Foreground="#C2B2FF"/>
@@ -23,8 +26,19 @@
      <Button Click="ToggleMini" ToolTipService.ToolTip="Mini player"><FontIcon Glyph="&#xE8A7;"/></Button>
     </StackPanel>
    </Grid>
-   <Grid Grid.Row="1" ColumnDefinitions="3*,2*" ColumnSpacing="30">
-    <Grid RowDefinitions="*,Auto,Auto,Auto,Auto" RowSpacing="10" MaxWidth="510">
+   <Grid Grid.Row="1" ColumnSpacing="30">
+    <Grid.ColumnDefinitions>
+     <ColumnDefinition Width="3*"/>
+     <ColumnDefinition Width="2*"/>
+    </Grid.ColumnDefinitions>
+    <Grid RowSpacing="10" MaxWidth="510">
+     <Grid.RowDefinitions>
+      <RowDefinition Height="*"/>
+      <RowDefinition Height="Auto"/>
+      <RowDefinition Height="Auto"/>
+      <RowDefinition Height="Auto"/>
+      <RowDefinition Height="Auto"/>
+     </Grid.RowDefinitions>
      <Viewbox Margin="0,0,0,10">
       <Border Width="380" Height="380" CornerRadius="22" Background="#22FFFFFF">
        <Grid>
@@ -35,8 +49,12 @@
      </Viewbox>
      <TextBlock Grid.Row="1" x:Name="Song" Text="Your music" FontSize="26" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
      <TextBlock Grid.Row="2" x:Name="Artist" Text="Open a folder or select tracks" Opacity=".72" TextTrimming="CharacterEllipsis"/>
-     <Grid Grid.Row="3" RowDefinitions="Auto,Auto">
-      <Slider x:Name="Seek" ValueChanged="SeekChanged" IsThumbToolTipEnabled="False" SmallChange="5"/>
+     <Grid Grid.Row="3">
+      <Grid.RowDefinitions>
+       <RowDefinition Height="Auto"/>
+       <RowDefinition Height="Auto"/>
+      </Grid.RowDefinitions>
+      <Slider x:Name="Seek" IsThumbToolTipEnabled="False" SmallChange="5"/>
       <TextBlock Grid.Row="1" x:Name="Elapsed" FontSize="12" Opacity=".7"/>
       <TextBlock Grid.Row="1" x:Name="Total" HorizontalAlignment="Right" FontSize="12" Opacity=".7"/>
      </Grid>
@@ -46,7 +64,13 @@
       <Button Click="Next" AutomationProperties.Name="Next"><SymbolIcon Symbol="Next"/></Button>
      </StackPanel>
     </Grid>
-    <Grid Grid.Column="1" Background="#36000000" CornerRadius="18" Padding="14" RowDefinitions="Auto,*,Auto,Auto" RowSpacing="12">
+    <Grid Grid.Column="1" Background="#36000000" CornerRadius="18" Padding="14" RowSpacing="12">
+     <Grid.RowDefinitions>
+      <RowDefinition Height="Auto"/>
+      <RowDefinition Height="*"/>
+      <RowDefinition Height="Auto"/>
+      <RowDefinition Height="Auto"/>
+     </Grid.RowDefinitions>
      <TextBlock x:Name="Heading" Text="Queue" FontSize="18" FontWeight="SemiBold" Margin="10,6"/>
      <ListView Grid.Row="1" x:Name="Queue" IsItemClickEnabled="True" ItemClick="Choose" SelectionMode="Single">
       <ListView.ItemTemplate>
@@ -59,14 +83,26 @@
       </ListView.ItemTemplate>
      </ListView>
      <TextBlock Grid.Row="2" x:Name="Status" TextWrapping="Wrap" MaxLines="3" Foreground="#FFD4BB"/>
-     <Grid Grid.Row="3" ColumnDefinitions="Auto,*" ColumnSpacing="12">
+     <Grid Grid.Row="3" ColumnSpacing="12">
+      <Grid.ColumnDefinitions>
+       <ColumnDefinition Width="Auto"/>
+       <ColumnDefinition Width="*"/>
+      </Grid.ColumnDefinitions>
       <SymbolIcon Symbol="Volume"/>
-      <Slider Grid.Column="1" x:Name="Volume" Maximum="100" Value="80" ValueChanged="VolumeChanged"/>
+      <Slider Grid.Column="1" x:Name="Volume" Maximum="100" Value="80"/>
      </Grid>
     </Grid>
    </Grid>
   </Grid>
-  <Grid x:Name="Mini" Visibility="Collapsed" ColumnDefinitions="Auto,*,Auto,Auto,Auto,Auto" Padding="10" ColumnSpacing="3">
+  <Grid x:Name="Mini" Visibility="Collapsed" Padding="10" ColumnSpacing="3">
+   <Grid.ColumnDefinitions>
+    <ColumnDefinition Width="Auto"/>
+    <ColumnDefinition Width="*"/>
+    <ColumnDefinition Width="Auto"/>
+    <ColumnDefinition Width="Auto"/>
+    <ColumnDefinition Width="Auto"/>
+    <ColumnDefinition Width="Auto"/>
+   </Grid.ColumnDefinitions>
    <Border CornerRadius="8" Width="52" Height="52" Background="#22FFFFFF"><Image x:Name="SmallArt" Stretch="UniformToFill"/></Border>
    <TextBlock Grid.Column="1" Margin="6,0" VerticalAlignment="Center" Text="{Binding Text, ElementName=Song}" TextTrimming="CharacterEllipsis" FontWeight="SemiBold"/>
    <Button Grid.Column="2" Click="Previous"><SymbolIcon Symbol="Previous"/></Button>

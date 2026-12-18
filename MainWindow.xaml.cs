@@ -38,6 +38,10 @@ public sealed partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+        Title = "Ava • آوا";
+        Seek.ValueChanged += SeekChanged;
+        Volume.ValueChanged += VolumeChanged;
+        Root.BackgroundTransition = new BrushTransition { Duration = TimeSpan.FromMilliseconds(600) };
         Resize(960, 680);
         Tint(108, 86, 175);
         player.Volume = Volume.Value / 100;
