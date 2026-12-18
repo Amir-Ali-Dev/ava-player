@@ -14,6 +14,22 @@ jobs:
         with:
           msbuild-architecture: x64
       - run: msbuild Ava.csproj -restore -t:Publish -p:Configuration=Release -p:Platform=x64 -p:PublishDir=publish/ -verbosity:minimal
+      - name: Check published window
+        run: |
+          $start = Get-Date
+          $app = Start-Process ./publish/Ava.exe -PassThru
+          try {
+            Start-Sleep 12
+            $app.Refresh()
+            if ($app.HasExited -or !$app.Responding -or $app.MainWindowTitle -notlike 'Ava*') {
+              Get-WinEvent -FilterHashtable @{LogName='Application'; StartTime=$start} -ErrorAction SilentlyContinue |
+                Where-Object Message -Match 'Ava.exe' | Select-Object -ExpandProperty Message
+              throw "Startup failed. Exit $($app.ExitCode) Title $($app.MainWindowTitle)"
+            }
+            Write-Host $app.MainWindowTitle
+          } finally {
+            if (!$app.HasExited) { $app.Kill() }
+          }
       - uses: actions/upload-artifact@v4
         with:
           name: Ava-win-x64
