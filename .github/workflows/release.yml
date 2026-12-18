@@ -1,0 +1,20 @@
+name: Release
+on:
+  workflow_dispatch:
+permissions:
+  actions: read
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verify and publish Windows build
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          gh api repos/$REPO/actions/artifacts/17221455872/zip > Ava-win-x64.zip
+          echo '458ddbda9f06bbee3c7afd817533d48b3e8afb8fe0610075777cfe8d3f4588af  Ava-win-x64.zip' | sha256sum -c -
+          unzip -tq Ava-win-x64.zip
+          unzip -Z1 Ava-win-x64.zip | grep -Fx Ava.exe
+          gh release create v0.1.0 Ava-win-x64.zip -R "$REPO" --target "$(gh api repos/$REPO/actions/runs/50284268292 --jq .head_sha)" --title 'Ava Player 0.1.0' --notes 'Windows 11 x64. Extract the entire ZIP and run Ava.exe.'
