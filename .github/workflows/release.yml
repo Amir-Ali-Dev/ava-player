@@ -1,6 +1,13 @@
 name: Release
 on:
   workflow_dispatch:
+    inputs:
+      run:
+        description: Successful Windows build ID on main
+        required: true
+      version:
+        description: Release tag (vX.Y.Z)
+        required: true
 permissions:
   actions: read
   contents: write
@@ -12,9 +19,17 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
+          RUN_ID: ${{ inputs.run }}
+          TAG: ${{ inputs.version }}
         run: |
-          gh api repos/$REPO/actions/artifacts/17221455872/zip > Ava-win-x64.zip
-          echo '458ddbda9f06bbee3c7afd817533d48b3e8afb8fe0610075777cfe8d3f4588af  Ava-win-x64.zip' | sha256sum -c -
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ && "$RUN_ID" =~ ^[0-9]+$ ]]
+          api="repos/$REPO/actions/runs/$RUN_ID"
+          sha=$(gh api "$api" | jq -er 'select(.conclusion=="success" and .event=="push" and .head_branch=="main" and .path==".github/workflows/windows.yml") | .head_sha')
+          artifact=$(gh api "$api/artifacts" | jq -ec '.artifacts[] | select(.name=="Ava-win-x64")')
+          id=$(jq -r .id <<< "$artifact")
+          digest=$(jq -r .digest <<< "$artifact")
+          gh api "repos/$REPO/actions/artifacts/$id/zip" > Ava-win-x64.zip
+          echo "${digest#sha256:}  Ava-win-x64.zip" | sha256sum -c -
           unzip -tq Ava-win-x64.zip
           unzip -Z1 Ava-win-x64.zip | grep -Fx Ava.exe
-          gh release create v0.1.0 Ava-win-x64.zip -R "$REPO" --target "$(gh api repos/$REPO/actions/runs/50284268292 --jq .head_sha)" --title 'Ava Player 0.1.0' --notes 'Windows 11 x64. Extract the entire ZIP and run Ava.exe.'
+          gh release create "$TAG" Ava-win-x64.zip -R "$REPO" --target "$sha" --title "Ava Player $TAG" --notes 'Windows 11 x64. Extract the entire ZIP into a new folder and run Ava.exe.'
